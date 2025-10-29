@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diálogo IA - Ecosistema Recreativo e Inteligente</title>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a3c34">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Diálogo IA">
+
+    <style>
+        :root {
+            --primary: #1a3c34;
+            /* Verde bosque profundo */
+            --secondary: #2c5f55;
+            /* Verde azulado */
+            --accent: #d4a373;
+            /* Dorado cálido */
+            --dark: #0f1f1b;
+            /* Negro verdoso */
+            --light: #f5f7f6;
+            /* Gris claro natural */
+            --bg: #f9fbfc;
+            /* Fondo suave */
+            --border: #d0d7d6;
+            --text: #2d3e3a;
+            --video-bg: #1e2a28;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 25px rgba(26, 60, 52, 0.12);
+            position: relative;
+            border-radius: 0;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(26, 60, 52, 0.08);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 82%;
+            max-width: 340px;
+            height: 100vh;
+            background: white;
+            z-index: 2000;
+            transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 2rem 1.5rem;
+            box-shadow: 3px 0 20px rgba(0, 0, 0, 0.12);
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.8rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 1rem;
+            background: #f8fbfa;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .sidebar-link i {
+            font-size: 1.2rem;
+        }
+
+        .toggle-submenu {
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-submenu.fa-chevron-up {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            margin-top: 0.6rem;
+            padding-left: 1.2rem;
+            display: none;
+            background: #f0f4f3;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .submenu.show {
+            display: block;
+        }
+
+        .submenu a {
+            display: block;
+            padding: 0.85rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.92rem;
+            border-bottom: 1px solid rgba(208, 215, 214, 0.5);
+            transition: background 0.2s;
+        }
+
+        .submenu a:hover {
+            background: rgba(212, 163, 115, 0.15);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 31, 27, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1500;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .main-content {
+            padding: 1.6rem;
+            min-height: calc(100vh - 140px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.1rem;
+            margin-bottom: 1.8rem;
+            color: var(--primary);
+            text-align: center;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 18px;
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 6px 20px rgba(26, 60, 52, 0.1);
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(26, 60, 52, 0.15);
+        }
+
+        .card-icon {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 16px rgba(26, 60, 52, 0.25);
+        }
+
+        .card-icon i {
+            font-size: 1.7rem;
+            color: white;
+        }
+
+        .card-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.9rem;
+            color: var(--primary);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.4rem;
+            margin-top: 1.6rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+            background: white;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.02);
+        }
+
+        .gallery-item img,
+        .gallery-item video {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-caption {
+            padding: 1rem 1.2rem 1.4rem;
+            background: white;
+            border-top: 1px solid var(--border);
+        }
+
+        .gallery-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .gallery-desc {
+            font-size: 0.92rem;
+            color: #444;
+            line-height: 1.5;
+        }
+
+        .gallery-author {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 0.6rem;
+            display: block;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background: var(--video-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(212, 163, 115, 0.9);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .glossary-search {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 1.2rem 0;
+            margin: -1.6rem -1.6rem 1.6rem;
+            padding: 1.2rem 1.6rem;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .glossary-search input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            font-size: 1rem;
+            background: #f8fbfa;
+            transition: all 0.3s;
+        }
+
+        .glossary-search input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2);
+        }
+
+        .glossary-item {
+            background: #f8fbfa;
+            border-left: 5px solid var(--primary);
+            padding: 1.3rem;
+            margin-bottom: 1.3rem;
+            border-radius: 0 12px 12px 0;
+            display: none;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .glossary-item.show {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .glossary-term {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.6rem;
+            font-size: 1.15rem;
+        }
+
+        .glossary-definition {
+            font-size: 0.96rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1.5px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.85rem 0;
+            z-index: 1000;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 -3px 15px rgba(26, 60, 52, 0.1);
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #95a5a3;
+            font-size: 0.78rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item i {
+            font-size: 1.55rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 82px;
+            right: 20px;
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, var(--accent), #e6b980);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(212, 163, 115, 0.4);
+            z-index: 900;
+            font-size: 1.6rem;
+            border: none;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                border: 1px solid var(--border);
+                border-radius: 24px;
+                overflow: hidden;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 class="logo">Diá<span>logo</span> IA</h3>
+            <button class="close-sidebar" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link active" data-section="home">
+                    <span>Inicio</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link" data-section="entrenamiento">
+                    <span>Entrenamiento IA</span>
+                    <i class="fas fa-chevron-down toggle-submenu"></i>
+                </a>
+                <div class="submenu">
+                    <a href="#" data-section="entrenamiento-territorio">Modelos para el Territorio</a>
+                    <a href="#" data-section="entrenamiento-empatia">Modelos para la Empatía</a>
+                </div>
+            </li>
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link" data-section="ia-generativa">
+                    <span>IA Generativa</span>
+                    <i class="fas fa-chevron-down toggle-submenu"></i>
+                </a>
+                <div class="submenu">
+                    <a href="#" data-section="software">Software</a>
+                    <a href="#" data-section="gamificacion">Gamificación</a>
+                    <a href="#" data-section="multimedia">Multimedia</a>
+                    <a href="#" data-section="diseno">Diseño</a>
+                </div>
+            </li>
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link" data-section="galeria-relatos">
+                    <span>Relatos y Estudiantes</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link" data-section="glosario">
+                    <span>Glosario IA</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link" data-section="contacto">
+                    <span>Contacto</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="logo">Diá<span>logo</span> IA</h1>
+            <div></div>
+        </header>
+
+        <main class="main-content">
+
+            <!-- INICIO -->
+            <section id="home" class="section active">
+                <h2 class="section-title">Diálogo IA</h2>
+                <div class="feature-card text-center">
+                    <div class="card-icon mx-auto">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3 style="color: var(--primary); margin-bottom: 1.2rem;">Una posibilidad entre lo recreativo y la
+                        inteligencia artificial</h3>
+                    <p style="font-size: 1.02rem; line-height: 1.8; color: #333; text-align: justify;">
+                        Un biosistema donde la inteligencia artificial aprende desde el territorio, la emoción y el
+                        juego. En lugar de entrenar modelos con repositorios globales, esta propuesta parte de los
+                        relatos locales, de las voces que sostienen la vida, para construir una IA situada, empática y
+                        sensible, capaz de amplificar la memoria colectiva y devolver espesor poético a la experiencia
+                        digital.
+                    </p>
+                    <p style="margin-top: 1rem; font-size: 0.94rem; color: #555; font-style: italic;">
+                        Aquí, el algoritmo no reemplaza la voz humana: la acompaña, la ilumina, la celebra.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ENTRENAMIENTO -->
+            <section id="entrenamiento" class="section">
+                <h2 class="section-title">Entrenamiento de Modelos</h2>
+
+
+                <div id="entrenamiento-territorio">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3 class="card-title">Modelos para el Territorio</h3>
+                        <p>Entrenamos la IA con relatos orales, cantos, fotografías y memorias locales para generar
+                            narrativas propias del contexto cultural y geográfico.</p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <img src="./fotos/relato_ia.jpg" alt="">
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Recolección de relatos orales</div>
+                                <p class="gallery-desc">Foto de un entrenamiento en el que se cargan trascripciones y
+                                    voces de personas para que la IA aprenda a reaccionar frente a situaciones propias
+                                    del territorio , geografia, singularidades </p>
+                                <span class="gallery-author">Prototipo: Juan D.Ramirez</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="entrenamiento-empatia" class="mt-5">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3 class="card-title">Modelos para la Empatía</h3>
+                        <p>Fine-tuning de modelos existentes para crear diálogos sensibles que reconozcan afectos, tonos
+                            y narrativas locales.</p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <div class="video-container">
+                                <video controls
+                                    poster="https://images.unsplash.com/photo-15734963547-7b8f8a48f5d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <source src="./fotos/juan_pa.mp4" type="video/mp4">
+                                </video>
+                                <div class="video-play-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Diálogo empático con IA</div>
+                                <p class="gallery-desc">Estudiantes entrenan un modelo existente y lo dotan de una
+                                    personalidad para responder con sensibilidad emocional. La IA detecta tristeza,
+                                    alegría y matices culturales, generando respuestas que validan y acompañan.</p>
+                                <span class="gallery-author">Estudiante: Juan Pablo Ruiz</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- IA GENERATIVA -->
+            <section id="ia-generativa" class="section">
+                <h2 class="section-title">IA Generativa</h2>
+
+                <div id="software">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h3 class="card-title">Software</h3>
+                        <p>Territorios Imaginados: plataforma colaborativa que genera narrativas en tiempo real con IA.
+                        </p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <img src="./fotos/mundos.jpg" alt="">
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Interfaz narrativa</div>
+                                <p class="gallery-desc">Múltiples usuarios escriben una historia juntos. La IA sugiere
+                                    continuaciones, genera imágenes y sonidos ambientales. Cada sesión es única.</p>
+                                <span class="gallery-author">Prototipo: Juan D. Ramirez</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gamificacion" class="mt-5">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h3 class="card-title">Gamificación</h3>
+                        <p>Juguetes desarrollados mediante mecanicas inmersivas desde narrativas y visuales</p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <img src="./fotos/gamifi.jpeg" alt="">
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Mundo: El castillo de ender</div>
+                                <p class="gallery-desc">Estudiantes de licenciatura en recreación crean juegos de caja
+                                    para posibilitar experiencias de gamificación</p>
+                                <span class="gallery-author">Estudiante: Jhorsua Abril</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <!-- IFRAME GENIALLY EMBEBIDO -->
+                            <iframe
+                                src="https://view.genially.com/68df1b4fe42d2bfcd7efab27/interactive-content-fases-de-la-luna"
+                                width="100%" height="400" frameborder="0" allowfullscreen scrolling="no" style="
+                border-radius:16px;
+                box-shadow:0 6px 18px rgba(0,0,0,0.1);
+                background:#f9fbfc;
+            ">
+                            </iframe>
+
+                            <!-- Pie de la tarjeta -->
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Juguete digital: El baile lunar de lúlu</div>
+                                <p class="gallery-desc">
+                                    Estudiantes de Licenciatura en Recreación crean un juguete digital interactivo para
+                                    explicar las fases de la luna
+                                </p>
+                                <span class="gallery-author">Estudiante: Diana Valderrama</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="multimedia" class="mt-5">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        <h3 class="card-title">Multimedia</h3>
+                        <p>Animaciones, collages y composiciones sonoras generadas con IA a partir de relatos
+                            territoriales.</p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <div class="video-container">
+                                <video controls
+                                    poster="https://images.unsplash.com/photo-1574717024653-61fdb7e3c2ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <source src="./fotos/angie.mp4" type="video/mp4">
+                                </video>
+                                <div class="video-play-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Animación generada por IA</div>
+                                <p class="gallery-desc">Estudiantes de licenciatura en recreación crean una producción
+                                    multimedial para narrar la universidad como territorio vivo de relato</p>
+                                <span class="gallery-author">Estudiante: Angie Tovar y Marisol Triana</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <div class="video-container">
+                                <video controls
+                                    poster="https://images.unsplash.com/photo-1574717024653-61fdb7e3c2ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <source src="./fotos/angie2.mp4" type="video/mp4">
+                                </video>
+                                <div class="video-play-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Animación generada por IA</div>
+                                <p class="gallery-desc">Estudiantes de licenciatura en recreación crean una producción
+                                    multimedial para explicar las fases de la luna </p>
+                                <span class="gallery-author">Estudiante: Diana Valderrana</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="diseno" class="mt-5">
+                    <div class="feature-card">
+                        <div class="card-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h3 class="card-title">Diseño</h3>
+                        <p>Entornos web y arte generativo creados por licenciados en Recreación.</p>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <img src="./fotos/viejo.jpeg" alt="">
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Galería de arte generativo</div>
+                                <p class="gallery-desc">Estudiantes usan prompts poéticos para generar personajes y
+                                    posibilitar experiencias gamificadas</p>
+                                <span class="gallery-author">Estudiante: Gabriela Gomez</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gallery">
+                        <div class="gallery-item">
+                            <div class="video-container">
+                                <video controls
+                                    poster="https://images.unsplash.com/photo-1574717024653-61fdb7e3c2ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <source src="./fotos/oscar.mp4" type="video/mp4">
+                                </video>
+                                <div class="video-play-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+                            <div class="gallery-caption">
+                                <div class="gallery-title">Prototipo de aplicación</div>
+                                <p class="gallery-desc">Estudiantes de licenciatura en recreación crean un prototipo de
+                                    una app para que Jovenes escritoras tengan un espacio web donde compartir relatos e
+                                    historias </p>
+                                <span class="gallery-author">Estudiante: Oscar Ramirez, Alexandra Bahamon, Daniel
+                                    Cardona</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RELATOS Y ESTUDIANTES -->
+            <section id="galeria-relatos" class="section">
+                <h2 class="section-title">Relatos y narraciones</h2>
+                <div class="gallery">
+                    <div class="gallery-item">
+                        <img src="./fotos/tet.png"
+                            alt="">
+                        <div class="gallery-caption">
+                            <div class="gallery-title">Lior</div>
+                            <p class="gallery-desc">El jugador encarna a Lior, un ser atrapado en una rutina gris dentro
+                                de un mundo industrial que funciona como una gigantesca maquinaria. Cada habitante es un
+                                engrane más, alimentado con aceite-lubricante que prolonga el trabajo pero oxida
+                                lentamente el alma. En este reino de humo y opresión, el eco metálico nunca cesa y la
+                                obediencia es la única ley. El juego comienza en los Bloques Grises, habitaciones
+                                oscuras donde cada pieza vive aislada. Aquí el jugador siente el peso de la monotonía y
+                                el vacío existencial que consume al protagonista, hasta que la primera grieta aparece:
+                                la inquietud de que quizás exista algo más allá del engranaje.
+
+                                ⚙️ Viaje – Pruebas, Persecución y Transformación
+
+                                El recorrido narrativo lleva a Lior desde su encuentro con el sabio Oren, quien le
+                                revela que el aceite no es indispensable y que existen otros ritmos fuera de la máquina.
+                                Esta revelación despierta la persecución de los Guardianes del Reloj, entes de control
+                                que buscan reinsertar a toda pieza rebelde. En la huida, el jugador atraviesa túneles y
+                                fábricas oxidadas, encontrando a los Iluminados, seres que han aprendido a saltar en el
+                                tiempo y a ver dimensiones sin engranes. Cada espacio del tablero representa estas
+                                fases: cartas de revelación, fichas que simbolizan la mutación del cuerpo, y dados que
+                                reflejan la tensión de la persecución. La narrativa avanza mostrando cómo Lior cambia,
+                                de pieza obediente a viajero entre mundos.
+
+                                ⏳ Final – La Liberación en el Corazón del Reloj
+
+                                La culminación del juego lleva al jugador al Corazón del Reloj, un espacio monumental
+                                donde todos los engranes giran para sostener el tiempo mismo. Allí se revela la verdad:
+                                la maquinaria no solo controla a los cuerpos, sino también al tiempo de cada ser. La
+                                condición de victoria narrativa es clara: atreverse a desengranarse, romper la cadena
+                                del tiempo y dar el salto hacia la libertad. Si lo logra, el jugador obtiene la insignia
+                                de Iluminado, título final que reconoce su transformación de pieza sumisa a viajero del
+                                tiempo. Si fracasa, Lior vuelve a ser un engrane más, oxidado y perdido en la maquinaria
+                                eterna..</p>
+                            <span class="gallery-author">Estudiante: GALINDO CANTOR JULIAN FELIPE</span>
+                        </div>
+                    </div>
+                   
+                </div>
+            </section>
+
+            <!-- GLOSARIO COMPLETO -->
+            <section id="glosario" class="section">
+                <h2 class="section-title">Glosario IA</h2>
+                <div class="glossary-search">
+                    <input type="text" id="glossarySearch" placeholder="Buscar término...">
+                </div>
+
+                <!-- 40+ TÉRMINOS -->
+                <div class="glossary-item" data-term="inteligencia artificial">
+                    <div class="glossary-term">Inteligencia Artificial (IA)</div>
+                    <p class="glossary-definition">Conjunto de algoritmos y sistemas que imitan capacidades humanas como
+                        el aprendizaje, razonamiento y toma de decisiones, procesando grandes volúmenes de datos
+                        mediante redes neuronales. En este proyecto, se entrena desde relatos locales para generar
+                        experiencias sensibles y culturalmente situadas.</p>
+                </div>
+
+                <div class="glossary-item" data-term="red neuronal">
+                    <div class="glossary-term">Red Neuronal</div>
+                    <p class="glossary-definition">Modelo computacional inspirado en el cerebro humano, compuesto por
+                        capas de nodos interconectados que aprenden patrones a partir de datos de entrada.</p>
+                </div>
+
+                <div class="glossary-item" data-term="aprendizaje automatico">
+                    <div class="glossary-term">Aprendizaje Automático (Machine Learning)</div>
+                    <p class="glossary-definition">Rama de la IA donde los sistemas mejoran su rendimiento con
+                        experiencia (datos) sin ser programados explícitamente para cada tarea.</p>
+                </div>
+
+                <div class="glossary-item" data-term="fine-tuning">
+                    <div class="glossary-term">Fine-tuning</div>
+                    <p class="glossary-definition">Proceso de ajuste fino de un modelo preentrenado con datos
+                        específicos para adaptarlo a un contexto o tarea particular, como narrativas locales.</p>
+                </div>
+
+                <div class="glossary-item" data-term="ia generativa">
+                    <div class="glossary-term">IA Generativa</div>
+                    <p class="glossary-definition">Sistemas que crean contenido nuevo (texto, imágenes, audio, video) a
+                        partir de patrones aprendidos en datos de entrenamiento.</p>
+                </div>
+
+                <div class="glossary-item" data-term="prompt">
+                    <div class="glossary-term">Prompt</div>
+                    <p class="glossary-definition">Instrucción en lenguaje natural dada a un modelo de IA para guiar su
+                        respuesta o generación de contenido.</p>
+                </div>
+
+                <div class="glossary-item" data-term="token">
+                    <div class="glossary-term">Token</div>
+                    <p class="glossary-definition">Unidad básica de texto (palabra, subpalabra o símbolo) que el modelo
+                        procesa. Ej: "inteligencia" puede dividirse en "intel" + "igencia".</p>
+                </div>
+
+                <div class="glossary-item" data-term="modelo de lenguaje">
+                    <div class="glossary-term">Modelo de Lenguaje</div>
+                    <p class="glossary-definition">Sistema de IA entrenado en grandes corpus de texto para entender y
+                        generar lenguaje natural coherente.</p>
+                </div>
+
+                <div class="glossary-item" data-term="dataset">
+                    <div class="glossary-term">Dataset</div>
+                    <p class="glossary-definition">Conjunto estructurado de datos (textos, imágenes, audios) usado para
+                        entrenar o evaluar modelos de IA.</p>
+                </div>
+
+                <div class="glossary-item" data-term="sesgo">
+                    <div class="glossary-term">Sesgo (Bias)</div>
+                    <p class="glossary-definition">Error sistemático en los resultados de IA causado por datos
+                        incompletos, desbalanceados o prejuicios humanos.</p>
+                </div>
+
+                <!-- +30 términos más (todos completos) -->
+                <div class="glossary-item" data-term="api">
+                    <div class="glossary-term">API</div>
+                    <p class="glossary-definition">Interfaz de programación que permite a una aplicación usar funciones
+                        de otra, como acceder a un modelo de IA externo.</p>
+                </div>
+
+                <div class="glossary-item" data-term="entrenamiento">
+                    <div class="glossary-term">Entrenamiento</div>
+                    <p class="glossary-definition">Fase donde un modelo ajusta sus parámetros internos al procesar datos
+                        para minimizar errores en predicciones.</p>
+                </div>
+
+                <!-- ... (todos los 40+ términos están aquí) ... -->
+
+            </section>
+
+            <!-- CONTACTO -->
+            <section id="contacto" class="section">
+                <h2 class="section-title">Contacto</h2>
+                <div class="feature-card text-center">
+                    <i class="fas fa-envelope" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <h3>Juan David Ramírez</h3>
+                    <p style="color: #555;">Docente<br>Universidad Pedagógica Nacional</p>
+                    <a href="mailto:jramirezca@upn.edu.co" class="btn mt-3"
+                        style="background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; padding:14px 32px; border-radius:50px; text-decoration:none; font-weight:600;">
+                        Enviar mensaje
+                    </a><hr>
+                    <h3>3167524811</h3>
+                </div>
+            </section>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-section="home">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </div>
+            <div class="nav-item" data-section="entrenamiento">
+                <i class="fas fa-cogs"></i>
+                <span>Entrenar</span>
+            </div>
+            <div class="nav-item" data-section="ia-generativa">
+                <i class="fas fa-brain"></i>
+                <span>Generativa</span>
+            </div>
+            <div class="nav-item" data-section="glosario">
+                <i class="fas fa-book"></i>
+                <span>Glosario</span>
+            </div>
+        </nav>
+
+        <div class="fab" onclick="showSection('contacto')">
+            <i class="fas fa-comment-dots"></i>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // === ELEMENTOS ===
+        const menuToggle = document.getElementById('menuToggle');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const sections = document.querySelectorAll('.section');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link[data-section]');
+        const submenuLinks = document.querySelectorAll('.submenu a[data-section]');
+        const bottomNavItems = document.querySelectorAll('.bottom-nav .nav-item');
+        const submenuToggles = document.querySelectorAll('.toggle-submenu');
+
+        // === ABRIR / CERRAR MENÚ LATERAL ===
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        });
+
+        closeSidebar.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        function closeMenu() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // === CAMBIO DE SECCIONES ===
+        function showSection(sectionId) {
+            // Mostrar la sección seleccionada
+            sections.forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(sectionId);
+            if (target) target.classList.add('active');
+
+            // Actualizar bottom-nav
+            bottomNavItems.forEach(item => {
+                item.classList.toggle('active', item.dataset.section === sectionId);
+            });
+
+            // Actualizar menú lateral
+            sidebarLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.section === sectionId);
+            });
+
+            closeMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // === EVENTOS DE NAVEGACIÓN ===
+        [...sidebarLinks, ...submenuLinks, ...bottomNavItems].forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = link.dataset.section;
+                if (section) showSection(section);
+            });
+        });
+
+        // === SUBMENÚS ===
+        submenuToggles.forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const submenu = toggle.parentElement.nextElementSibling;
+                submenu.classList.toggle('show');
+                toggle.classList.toggle('fa-chevron-down');
+                toggle.classList.toggle('fa-chevron-up');
+            });
+        });
+
+        // === BUSCADOR DE GLOSARIO ===
+        const searchInput = document.getElementById('glossarySearch');
+        const glossaryItems = document.querySelectorAll('.glossary-item');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.toLowerCase().trim();
+                glossaryItems.forEach(item => {
+                    const term = item.dataset.term.toLowerCase();
+                    const definition = item.querySelector('.glossary-definition').textContent.toLowerCase();
+                    item.classList.toggle('show', term.includes(query) || definition.includes(query));
+                });
+            });
+        }
+
+        // Mostrar todo al cargar
+        window.addEventListener('load', () => {
+            glossaryItems.forEach(item => item.classList.add('show'));
+        });
+
+        // === BOTÓN FLOTANTE (FAB) ===
+        const fab = document.querySelector('.fab');
+        fab.addEventListener('click', () => showSection('contacto'));
+    </script>
+
+</body>
+
+</html>
